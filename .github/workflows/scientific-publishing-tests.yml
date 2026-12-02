@@ -14,6 +14,8 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.15.0-dev.885+e83776595
+      - name: Test optional discovery integration
+        run: python3 scripts/test-public-discovery.py
       - name: Test Goku
         run: zig build test
       - name: Build documentation with prefix
