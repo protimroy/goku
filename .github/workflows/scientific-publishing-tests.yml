@@ -1,0 +1,33 @@
+name: Scientific publishing regression tests
+on:
+  pull_request:
+    branches:
+      - v0.1.0-dev
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.15.0-dev.885+e83776595
+      - name: Test Goku
+        run: zig build test
+      - name: Build documentation with prefix
+        run: |
+          mkdir -p build
+          zig build -Doptimize=ReleaseSafe site -- -p /goku
+      - name: Check rendered table example
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("build/docs/page/index.html")
+          s = p.read_text()
+          assert 'class="goku-data-table"' in s
+          assert 'scope="col" style="text-align:right"' in s
+          assert '| :--- | ---: | :---: |' not in s
+          print("Scientific table smoke check passed")
+          PY
