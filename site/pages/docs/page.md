@@ -82,3 +82,20 @@ Goku now supports a few writing patterns that are useful for technical and resea
 - Citations use cite keys like `[@smith2024]` or grouped citations like `[@smith2024; @jones2023]`.
 - Bibliography entries can be defined inline with lines like `[@smith2024]: Smith. Example Paper. 2024.` or imported from a `bibliography:` file in BibTeX or CSL JSON format.
 - Pages can expose a generated table of contents with `options_toc: true` when the active template renders `{{& toc}}`.
+
+### Tables and scientific media
+
+Markdown tables support left, right and centered columns:
+
+| Method | Error | Rank |
+| :--- | ---: | :---: |
+| Baseline | 0.25 | 2 |
+| Candidate | 0.10 | 1 |
+
+The generated HTML contains semantic table headers and a keyboard-focusable scrolling region. Use native HTML for complex tables and captions.
+
+Templates should include `{{& page_assets.head}}` and `{{& page_assets.body}}`, and give the primary content container `id="content"`. These hooks supply mathematical typesetting, code highlighting and scoped scientific media styles.
+
+Goku hosts generated scientific media; it does not render Manim, encode video or synthesize narration. Put reproducible SVG/PNG plots, GIFs, MP4/WebM videos, WebVTT captions and transcripts under the site's assets directory, then use the asset helper to resolve their published paths. A native HTML figure can contain a video with controls, a poster, a caption track and a transcript link. Use a static alternative for animation. Verify playback and asset URLs after building with a URL prefix.
+
+Interactive figures use the existing interactive directive and component system. Keep measured evidence separate from illustrations, and test controls and reduced-motion behavior in a browser.
