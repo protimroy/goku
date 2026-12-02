@@ -26,3 +26,7 @@ In Cloudflare AI Crawl Control / WAF verify that desired search and training cra
 CI invokes the post-build integration before publishing gh-pages. For local/manual deployments always run it after the Zig build and verify the generated files. Verify HTTP responses for root robots.txt and sitemap.xml plus each subsite sitemap, llms.txt, research.json, and representative index.md. Use Search Console URL Inspection and submit the three sitemaps after ownership verification. Check actual Cloudflare analytics and crawler activity; no crawler or traffic data is fabricated.
 
 SEO/agent visibility is a best-effort publishing feature, not a promise that an individual is represented in a model's parameters. Use clear attribution, original research, valid citations and versioned public artifacts.
+
+## Search and static public content
+
+The integration emits search-index.json with public page text and metadata for client-side full-text search. For a small corpus, fetch the same-origin indexes only when the user opens the search interface; do not load them on every article. Use textContent and same-origin result links, never insert arbitrary result HTML. A larger corpus may migrate to Pagefind. Register copied static pages explicitly via extra_public_pages, e.g. [{"path":"/gallery/","catalog":"gallery/architectures.json"}]. The optional catalog is a published JSON file with entries containing name, summaries, evidence, limitations and source links; it is not a source-tree glob. Preserve attribution and avoid implying ownership of cited papers.
