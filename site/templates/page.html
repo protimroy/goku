@@ -33,7 +33,7 @@
         margin: 1.5rem 0;
         padding: 1rem 1.1rem;
         border-left: 0.35rem solid #4a4a4a;
-        background: #f7f7f4;
+        background: var(--bulma-scheme-main-bis,transparent);
       }
       .admonition-title {
         margin-bottom: 0.5rem;
@@ -53,7 +53,7 @@
         padding: 0;
         border: 1px solid #dbdbdb;
         border-radius: 0;
-        background: #fafaf8;
+        background: var(--bulma-scheme-main-bis,transparent);
         overflow: hidden;
       }
       .details-block > summary {
@@ -64,7 +64,7 @@
         padding: 0.85rem 2.75rem 0.85rem 1rem;
         cursor: pointer;
         font-weight: 700;
-        background: #fafaf8;
+        background: var(--bulma-scheme-main-bis,transparent);
         user-select: none;
       }
       .details-block > summary::-webkit-details-marker {
@@ -89,6 +89,9 @@
         margin: 0;
         padding: 0.85rem 1rem 1rem;
       }
+    
+      @media(max-width:600px){.section{padding:1rem .9rem 2rem}.container,.content,#content{min-width:0;max-width:100%}.title{font-size:clamp(1.65rem,6vw,2.2rem);overflow-wrap:anywhere}.content{font-size:1rem;line-height:1.65;overflow-wrap:anywhere}.content :is(pre,.katex-display,.goku-table-scroll){max-width:100%;overflow-x:auto}.content :is(img,svg,video,canvas){max-width:100%;height:auto}.content :is(input,select,button,textarea){max-width:100%;font-size:16px;min-height:44px}.navbar-menu.is-active{padding:0}.navbar-start,.navbar-end{display:flex;flex-wrap:wrap}.navbar-item{min-height:44px;display:inline-flex;align-items:center}.content .margin-figure,.content .sidenote{float:none;width:auto;max-width:100%;margin:1rem 0}}
+      @media(prefers-reduced-motion:reduce){.content *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
     </style>
   </head>
   <body>
