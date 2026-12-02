@@ -118,6 +118,15 @@ def run(out, cfg, token=""):
     author = {"@type":"Person", "@id":origin+"/#person", "name":cfg["author"], "url":origin+"/", "sameAs":cfg.get("author_same_as", [])}
     site = {"@type":"WebSite", "@id":base+"#website", "name":cfg["name"], "url":base, "publisher":{"@id":author["@id"]}}
     sitemap = ET.parse(out / "sitemap.xml").getroot()
+    # Explicit opt-in for public static pages copied outside Goku's page index.
+    existing = {public_url(x.text, origin, prefix) for x in sitemap.findall(".//{"+NS+"}loc") if x.text}
+    extra = {}
+    for item in cfg.get("extra_public_pages", []):
+        url = public_url(item["path"], origin, prefix)
+        extra[url] = item
+        if url not in existing:
+            ET.SubElement(ET.SubElement(sitemap, "{"+NS+"}url"), "{"+NS+"}loc").text = url
+            existing.add(url)
     rows = []
     excluded = set()
     seen = set()
@@ -179,6 +188,22 @@ def run(out, cfg, token=""):
             tags.append('<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="'+esc(json.dumps({"token":token},separators=(",",":")))+'"></script>')
         write(path, upsert_head(source,tags))
         body = page.text()
+        # Curated public JSON catalogs are included only when explicitly configured.
+        # Render human-readable data fields; do not reattribute cited external papers.
+        if extra.get(url, {}).get("catalog"):
+            catalog_path = (out / extra[url]["catalog"]).resolve()
+            if not catalog_path.is_relative_to(out.resolve()): raise ValueError("unsafe catalog path")
+            data = json.loads(catalog_path.read_text(encoding="utf-8"))
+            entries = data["entries"]
+            body += "\n\n## Public architecture catalogue (curated summaries, not original authorship)\n"
+            for entry in entries:
+                body += "\n### " + entry["name"] + "\n"
+                for key in ("date","status","families","summary","novelty","mixing","state","evidence","limits"):
+                    value = entry.get(key)
+                    if value: body += key + ": " + (", ".join(value) if isinstance(value,list) else str(value)) + "\n"
+                for source in entry.get("sources", []):
+                    u = source.get("url","")
+                    if urlsplit(u).scheme in ("https","http"): body += source.get("label","Source") + ": " + u + "\n"
         header = "# " + title + "\n\nCanonical URL: " + url + "\nAuthor/site attribution: " + cfg["author"] + "\n"
         if date: header += "Published: " + date + "\n"
         if modified: header += "Updated: " + modified + "\n"
@@ -207,6 +232,8 @@ def run(out, cfg, token=""):
     rows.sort(key=lambda r:r["url"])
     catalog={"schema_version":1,"site":cfg["name"],"url":base,"author":author,"pages":rows}
     write(out/"research.json",json.dumps(catalog,ensure_ascii=False,indent=2)+"\n")
+    search_docs = [{**r, "text": file_for(out,r["url"],prefix).with_name("index.md").read_text(encoding="utf-8")} for r in rows]
+    write(out/"search-index.json",json.dumps({"schema_version":1,"site":cfg["name"],"pages":search_docs},ensure_ascii=False,separators=(",",":"))+"\n")
     lines=["# "+cfg["name"],"","> "+cfg.get("description","Public website."),"","## Public pages"]
     for r in rows:
         lines.append("- ["+r["title"].replace("[","").replace("]","")+"]("+r["markdown"]+"): "+(r["description"] or "Public page") + " (canonical: "+r["url"]+")")
