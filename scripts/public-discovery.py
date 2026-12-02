@@ -133,6 +133,7 @@ def run(out, cfg, token=""):
         seen.add(url)
         path = file_for(out, url, prefix)
         source = path.read_text(encoding="utf-8")
+        source = re.sub(r"<!-- goku-discovery:start -->[\s\S]*?<!-- goku-discovery:end -->\s*", "", source)
         page = Page(source, url)
         directives = " ".join(v for k,v in page.meta.items() if k in ("robots","googlebot","gptbot","claudebot","ccbot","oai-searchbot","bingbot","claude-searchbot")).lower()
         # Conservative: never re-export a page with an indexing or snippet restriction.
@@ -154,10 +155,10 @@ def run(out, cfg, token=""):
         date = page.meta.get("article:published_time")
         modified = page.meta.get("article:modified_time")
         lastmod = node.find("{"+NS+"}lastmod")
+        if not date and lastmod is not None: date = lastmod.text
         if modified:
             if lastmod is None: lastmod = ET.SubElement(node,"{"+NS+"}lastmod")
             lastmod.text = modified
-        if not date and lastmod is not None: date = lastmod.text
         md_url = url + "index.md"
         kind = "ProfilePage" if not prefix and url == base else "CollectionPage" if url == base or url.endswith(("-thread/","/archive/")) else cfg.get("article_type","TechArticle")
         graph = {"@type":kind,"@id":url+"#page","url":url,"name":title,"isPartOf":{"@id":site["@id"]}}
