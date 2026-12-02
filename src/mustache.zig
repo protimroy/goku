@@ -592,6 +592,7 @@ fn MustacheWriterType(comptime UserContext: type) type {
                     const rendered = mw.context.renderedPage() orelse return "";
 
                     var buf = std.ArrayList(u8).init(mw.arena);
+                    try buf.appendSlice("<style>.goku-table-scroll{max-width:100%;overflow-x:auto;margin:1.25rem 0}.goku-table-scroll:focus-visible{outline:2px solid currentColor;outline-offset:2px}.goku-table-scroll>.goku-data-table{display:table;width:100%;max-width:none;border-collapse:collapse;margin:0;color:inherit}.goku-data-table th,.goku-data-table td{border-bottom:1px solid var(--article-line,var(--bulma-border,currentColor));padding:.5rem .65rem;vertical-align:top}.goku-data-table th{font-weight:600}.goku-data-table [style*=right]{font-variant-numeric:tabular-nums;white-space:nowrap}.scientific-figure{margin:1.5rem 0;max-width:100%}.scientific-figure img,.scientific-figure svg,.scientific-figure video{max-width:100%;height:auto}.scientific-figure audio{max-width:100%;width:100%}.scientific-figure figcaption{font-size:.9em;line-height:1.5;margin-top:.5rem}.katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden}</style>");
                     if (rendered.has_math) {
                         try buf.appendSlice("<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css\" integrity=\"sha384-hIoBPJpTUs74eN9mteA94ppIqhzyapMI2vlA38nSxrdbidK4USsfx8bVsgcuyo6S\" crossorigin=\"anonymous\">");
                     }
