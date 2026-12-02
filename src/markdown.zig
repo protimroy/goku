@@ -666,7 +666,7 @@ const Parser = struct {
     has_code: bool = false,
     _parser: c.MD_PARSER = .{
         .abi_version = 0,
-        .flags = c.MD_FLAG_STRIKETHROUGH | c.MD_FLAG_LATEXMATHSPANS | c.MD_FLAG_UNDERLINE,
+        .flags = c.MD_FLAG_STRIKETHROUGH | c.MD_FLAG_LATEXMATHSPANS | c.MD_FLAG_UNDERLINE | c.MD_FLAG_TABLES,
         .enter_block = enter_block,
         .leave_block = leave_block,
         .enter_span = enter_span,
@@ -951,12 +951,30 @@ const Parser = struct {
             },
             .html => {},
             .p => self.writeAll("<p>\n") catch return -1,
-            .table => self.writeAll("<table>\n") catch return -1,
+            .table => self.writeAll("<div class=\"goku-table-scroll\" role=\"region\" aria-label=\"Data table\" tabindex=\"0\"><table class=\"goku-data-table\">\n") catch return -1,
             .thead => self.writeAll("<thead>\n") catch return -1,
             .tbody => self.writeAll("<tbody>\n") catch return -1,
             .tr => self.writeAll("<tr>\n") catch return -1,
-            .th => self.writeAll("<th>\n") catch return -1,
-            .td => self.writeAll("<td>\n") catch return -1,
+            .th => {
+                const detail: *c.MD_BLOCK_TD_DETAIL = @ptrCast(@alignCast(detail_ptr));
+                const alignment: []const u8 = switch (detail.alignment) {
+                    c.MD_ALIGN_LEFT => "left",
+                    c.MD_ALIGN_CENTER => "center",
+                    c.MD_ALIGN_RIGHT => "right",
+                    else => "left",
+                };
+                self.print("<th scope=\"col\" style=\"text-align:{s}\">\n", .{alignment}) catch return -1;
+            },
+            .td => {
+                const detail: *c.MD_BLOCK_TD_DETAIL = @ptrCast(@alignCast(detail_ptr));
+                const alignment: []const u8 = switch (detail.alignment) {
+                    c.MD_ALIGN_LEFT => "left",
+                    c.MD_ALIGN_CENTER => "center",
+                    c.MD_ALIGN_RIGHT => "right",
+                    else => "left",
+                };
+                self.print("<td style=\"text-align:{s}\">\n", .{alignment}) catch return -1;
+            },
             else => unreachable,
         }
 
@@ -989,7 +1007,7 @@ const Parser = struct {
             .code => self.writeAll("</code></pre>") catch return -1,
             .html => {},
             .p => self.writeAll("</p>") catch return -1,
-            .table => self.writeAll("</table>") catch return -1,
+            .table => self.writeAll("</table></div>\n") catch return -1,
             .thead => self.writeAll("</thead>") catch return -1,
             .tbody => self.writeAll("</tbody>") catch return -1,
             .tr => self.writeAll("</tr>") catch return -1,
@@ -1229,4 +1247,30 @@ test "preprocessInteractiveFigures rewrites interactive directives" {
     try testing.expect(preprocessed.requires_mustache);
     try testing.expect(std.mem.indexOf(u8, preprocessed.content, "{{& component research-plot.js}}") != null);
     try testing.expect(std.mem.indexOf(u8, preprocessed.content, "Interactive caption text.") != null);
+}
+
+
+test "renderAlloc renders aligned semantic Markdown tables" {
+    const input =
+        \\| Method | Error | Rank |
+        \\| :--- | ---: | :---: |
+        \\| Adam | 0.25 | 1 |
+        \\| *Other* | 0.50 | 2 |
+    ;
+    const rendered = try renderAlloc(testing.allocator, input, .{});
+    defer rendered.deinit(testing.allocator);
+    try testing.expect(mem.indexOf(u8, rendered.html, "<div class=\"goku-table-scroll\"") != null);
+    try testing.expect(mem.indexOf(u8, rendered.html, "<table class=\"goku-data-table\">") != null);
+    try testing.expect(mem.indexOf(u8, rendered.html, "<th scope=\"col\" style=\"text-align:right\">") != null);
+    try testing.expect(mem.indexOf(u8, rendered.html, "<td style=\"text-align:center\">") != null);
+    try testing.expect(mem.indexOf(u8, rendered.html, "<em>Other</em>") != null);
+    try testing.expect(mem.indexOf(u8, rendered.html, "</table></div>") != null);
+    try testing.expect(mem.indexOf(u8, rendered.html, "| :---") == null);
+}
+
+test "renderAlloc keeps pipe syntax in fenced code" {
+    const rendered = try renderAlloc(testing.allocator, "\x60\x60\x60text\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\x60\x60\x60", .{});
+    defer rendered.deinit(testing.allocator);
+    try testing.expect(mem.indexOf(u8, rendered.html, "<table") == null);
+    try testing.expect(mem.indexOf(u8, rendered.html, "| A | B |") != null);
 }
