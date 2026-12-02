@@ -957,7 +957,7 @@ const Parser = struct {
             .tr => self.writeAll("<tr>\n") catch return -1,
             .th => {
                 const detail: *c.MD_BLOCK_TD_DETAIL = @ptrCast(@alignCast(detail_ptr));
-                const alignment: []const u8 = switch (detail.alignment) {
+                const alignment: []const u8 = switch (detail.align) {
                     c.MD_ALIGN_LEFT => "left",
                     c.MD_ALIGN_CENTER => "center",
                     c.MD_ALIGN_RIGHT => "right",
@@ -967,7 +967,7 @@ const Parser = struct {
             },
             .td => {
                 const detail: *c.MD_BLOCK_TD_DETAIL = @ptrCast(@alignCast(detail_ptr));
-                const alignment: []const u8 = switch (detail.alignment) {
+                const alignment: []const u8 = switch (detail.align) {
                     c.MD_ALIGN_LEFT => "left",
                     c.MD_ALIGN_CENTER => "center",
                     c.MD_ALIGN_RIGHT => "right",
