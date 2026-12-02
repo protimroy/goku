@@ -1,16 +1,18 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{title}}</title>
     {{& seo.head}}
     {{& theme.head}}
     {{& page_assets.head}}
     {{& component.head}}
     <style>
-      .admonition { margin: 1.5rem 0; padding: 1rem; border-left: 0.35rem solid #4a4a4a; background: #f7f7f4; }
+      .admonition { margin: 1.5rem 0; padding: 1rem; border-left: 0.35rem solid #4a4a4a; background: var(--bulma-scheme-main-bis,transparent); }
       .admonition-title { margin-bottom: 0.5rem; font-weight: 700; text-transform: uppercase; font-size: 0.8rem; }
       .details-block { margin: 1.5rem 0; padding: 0; border: 1px solid #dbdbdb; border-radius: 0; overflow: hidden; }
-      .details-block > summary { display: block; list-style: none; position: relative; margin: 0; padding: 0.85rem 2.75rem 0.85rem 1rem; cursor: pointer; font-weight: 700; background: #fafaf8; user-select: none; }
+      .details-block > summary { display: block; list-style: none; position: relative; margin: 0; padding: 0.85rem 2.75rem 0.85rem 1rem; cursor: pointer; font-weight: 700; background: var(--bulma-scheme-main-bis,transparent); user-select: none; }
       .details-block > summary::-webkit-details-marker { display: none; }
       .details-block > summary::after { content: "+"; position: absolute; top: 50%; right: 1rem; transform: translateY(-50%); font-size: 1rem; font-weight: 400; }
       .details-block[open] > summary { border-bottom: 1px solid #dbdbdb; }
@@ -19,16 +21,19 @@
       .article-figure, .margin-figure, .interactive-figure { margin: 2rem 0; }
       .article-figure img, .margin-figure img { display: block; width: 100%; border: 0; border-radius: 0; background: transparent; }
       .interactive-figure img, .interactive-figure svg { display: block; width: 100%; border: 0; border-radius: 0; background: transparent; }
-      .article-figure figcaption, .margin-figure figcaption, .interactive-figure figcaption { margin-top: 0.75rem; color: #5c5c5c; font-size: 0.95rem; }
-      .interactive-figure-frame { padding: 1rem; border: 1px solid #dbdbdb; border-radius: 0; background: #ffffff; }
+      .article-figure figcaption, .margin-figure figcaption, .interactive-figure figcaption { margin-top: 0.75rem; color: var(--bulma-text,inherit); font-size: 0.95rem; }
+      .interactive-figure-frame { padding: 1rem; border: 1px solid #dbdbdb; border-radius: 0; background: var(--bulma-scheme-main,transparent); }
       .citation-group, .footnote-ref { font-size: 0.9em; }
-      .sidenote { display: inline-block; margin: 0.15rem 0.35rem; padding-left: 0.75rem; border-left: 2px solid #dbdbdb; color: #5c5c5c; font-size: 0.9rem; }
+      .sidenote { display: inline-block; margin: 0.15rem 0.35rem; padding-left: 0.75rem; border-left: 2px solid #dbdbdb; color: var(--bulma-text,inherit); font-size: 0.9rem; }
       .sidenote-number { margin-right: 0.35rem; font-weight: 700; }
       @media screen and (min-width: 1216px) {
         #content .content { max-width: 46rem; }
         .sidenote { float: right; clear: right; width: 14rem; margin-right: -16rem; margin-left: 1rem; margin-top: 0.25rem; }
         .margin-figure { float: right; clear: right; width: 16rem; margin-right: -18rem; margin-left: 1.5rem; margin-top: 0.35rem; }
       }
+    
+      @media(max-width:600px){.section{padding:1rem .9rem 2rem}.container,.content,#content{min-width:0;max-width:100%}.title{font-size:clamp(1.65rem,6vw,2.2rem);overflow-wrap:anywhere}.content{font-size:1rem;line-height:1.65;overflow-wrap:anywhere}.content :is(pre,.katex-display,.goku-table-scroll){max-width:100%;overflow-x:auto}.content :is(img,svg,video,canvas){max-width:100%;height:auto}.content :is(input,select,button,textarea){max-width:100%;font-size:16px;min-height:44px}.navbar-menu.is-active{padding:0}.navbar-start,.navbar-end{display:flex;flex-wrap:wrap}.navbar-item{min-height:44px;display:inline-flex;align-items:center}.content .margin-figure,.content .sidenote{float:none;width:auto;max-width:100%;margin:1rem 0}}
+      @media(prefers-reduced-motion:reduce){.content *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
     </style>
   </head>
   <body>
